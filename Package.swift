@@ -9,6 +9,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/w3c", branch: "main"),
         .package(url: "https://github.com/rule-codes/binary", branch: "main", traits: ["LEB128"]),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
     ],
     targets: [
         .target(
@@ -16,6 +17,7 @@ let package = Package(
             dependencies: [
                 .product(name: "Binary", package: "binary"),
                 .product(name: "Byte", package: "byte"),
+                .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "W3C", package: "w3c"),
             ]
         ),

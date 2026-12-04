@@ -23,7 +23,7 @@ extension W3C.WebAssembly.Module {
                 guard end == section.rest.startIndex else { throw .length(offset: start) }
                 bodies = found.count
                 guard found.count == types.count else { throw .functions(declared: types.count, defined: found.count) }
-                module.functions = zip(types, found).map { .init(type: $0, locals: $1.locals, body: $1.body) }
+                module.functions = zip(types, found).map { .init(type: Ordinal(UInt($0)), locals: $1.locals, body: $1.body) }
 
             default: try module.read(id, from: &section, at: start)
             }
@@ -61,15 +61,15 @@ extension W3C.WebAssembly.Module {
 }
 
 extension W3C.WebAssembly.Reader {
-    fileprivate mutating func signature() throws(Error) -> W3C.WebAssembly.Signature {
+    fileprivate mutating func signature() throws(W3C.WebAssembly.Error) -> W3C.WebAssembly.Signature {
         let start = offset
         let form = try byte()
         guard form == 0x60 else { throw .byte(form, offset: start) }
-        let parameters = try vector { reader throws(Error) in try reader.value() }
-        return .init(parameters: parameters, results: try vector { reader throws(Error) in try reader.value() })
+        let parameters = try vector { reader throws(W3C.WebAssembly.Error) in try reader.value() }
+        return .init(parameters: parameters, results: try vector { reader throws(W3C.WebAssembly.Error) in try reader.value() })
     }
 
-    fileprivate mutating func imported() throws(Error) -> W3C.WebAssembly.Import {
+    fileprivate mutating func imported() throws(W3C.WebAssembly.Error) -> W3C.WebAssembly.Import {
         let module = try name()
         let name = try name()
         let start = offset
@@ -85,15 +85,15 @@ extension W3C.WebAssembly.Reader {
         return .init(module: module, name: name, kind: kind)
     }
 
-    fileprivate mutating func exported() throws(Error) -> W3C.WebAssembly.Export {
+    fileprivate mutating func exported() throws(W3C.WebAssembly.Error) -> W3C.WebAssembly.Export {
         let name = try name()
         let start = offset
         let byte = try byte()
         guard let kind = W3C.WebAssembly.Export.Kind(rawValue: byte) else { throw .byte(byte, offset: start) }
-        return .init(name: name, kind: kind, index: try index())
+        return .init(name: name, kind: kind, index: Ordinal(UInt(try index())))
     }
 
-    fileprivate mutating func body() throws(Error) -> (locals: [W3C.WebAssembly.Value], body: [Instruction]) {
+    fileprivate mutating func body() throws(W3C.WebAssembly.Error) -> (locals: [W3C.WebAssembly.Value], body: [W3C.WebAssembly.Instruction]) {
         let start = offset
         let length = try index()
         var inner = W3C.WebAssembly.Reader(rest: try bytes(length))
@@ -108,17 +108,17 @@ extension W3C.WebAssembly.Reader {
         return (locals, body)
     }
 
-    fileprivate mutating func data() throws(Error) -> W3C.WebAssembly.Data {
+    fileprivate mutating func data() throws(W3C.WebAssembly.Error) -> W3C.WebAssembly.Data {
         let start = offset
         let mode = try unsigned()
         guard mode < 3 else { throw .byte(UInt8(truncatingIfNeeded: mode), offset: start) }
         let memory = mode == 2 ? try index() : 0
         let offset = mode == 1 ? nil : try expression()
         let length = try index()
-        return .init(memory: memory, offset: offset, bytes: Array(try bytes(length)))
+        return .init(memory: Ordinal(UInt(memory)), offset: offset, bytes: Array(try bytes(length)))
     }
 
-    fileprivate mutating func element() throws(Error) -> W3C.WebAssembly.Element {
+    fileprivate mutating func element() throws(W3C.WebAssembly.Error) -> W3C.WebAssembly.Element {
         let start = offset
         let form = try unsigned()
         guard form < 8 else { throw .byte(UInt8(truncatingIfNeeded: form), offset: start) }
@@ -140,7 +140,7 @@ extension W3C.WebAssembly.Reader {
                 guard byte == 0 else { throw .byte(byte, offset: start) }
             }
         }
-        let initial = try vector { reader throws(Error) -> [Instruction] in
+        let initial = try vector { reader throws(W3C.WebAssembly.Error) -> [W3C.WebAssembly.Instruction] in
             expressions ? try reader.expression() : [.refFunc(try reader.index())]
         }
         return .init(mode: mode, kind: kind, initial: initial)

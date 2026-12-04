@@ -8,15 +8,15 @@ extension W3C.WebAssembly.Reader {
     }
 
     /// An expression: instructions up to their end.
-    mutating func expression() throws(Error) -> [Instruction] {
+    mutating func expression() throws(W3C.WebAssembly.Error) -> [W3C.WebAssembly.Instruction] {
         let start = offset
         let (instructions, end) = try run()
         guard end == .end else { throw .byte(0x05, offset: start) }
         return instructions
     }
 
-    mutating func run() throws(Error) -> ([Instruction], End) {
-        var instructions: [Instruction] = []
+    mutating func run() throws(W3C.WebAssembly.Error) -> ([W3C.WebAssembly.Instruction], End) {
+        var instructions: [W3C.WebAssembly.Instruction] = []
         while true {
             let start = offset
             let opcode = try byte()
@@ -28,7 +28,7 @@ extension W3C.WebAssembly.Reader {
         }
     }
 
-    private mutating func block() throws(Error) -> Instruction.Block {
+    private mutating func block() throws(W3C.WebAssembly.Error) -> W3C.WebAssembly.Instruction.Block {
         let start = offset
         if let first = rest.first?.bitPattern {
             if first == 0x40 {
@@ -45,26 +45,26 @@ extension W3C.WebAssembly.Reader {
         return .type(Int(number))
     }
 
-    private mutating func address() throws(Error) -> Instruction.Address {
+    private mutating func address() throws(W3C.WebAssembly.Error) -> W3C.WebAssembly.Instruction.Address {
         let alignment = try unsigned()
         return .init(offset: try unsigned(), alignment: alignment)
     }
 
-    private mutating func zero() throws(Error) {
+    private mutating func zero() throws(W3C.WebAssembly.Error) {
         let start = offset
         let byte = try byte()
         guard byte == 0 else { throw .byte(byte, offset: start) }
     }
 
-    private mutating func instruction(_ opcode: UInt8, at start: Int) throws(Error) -> Instruction {
-        if let load = Instruction.Load(rawValue: opcode) { return .load(load, try address()) }
-        if let store = Instruction.Store(rawValue: opcode) { return .store(store, try address()) }
-        if let numeric = Instruction.Numeric(rawValue: opcode) { return .numeric(numeric) }
+    private mutating func instruction(_ opcode: UInt8, at start: Int) throws(W3C.WebAssembly.Error) -> W3C.WebAssembly.Instruction {
+        if let load = W3C.WebAssembly.Instruction.Load(rawValue: opcode) { return .load(load, try address()) }
+        if let store = W3C.WebAssembly.Instruction.Store(rawValue: opcode) { return .store(store, try address()) }
+        if let numeric = W3C.WebAssembly.Instruction.Numeric(rawValue: opcode) { return .numeric(numeric) }
         switch opcode {
         case 0x00...0x11: return try control(opcode, at: start)
         case 0x1A: return .drop
         case 0x1B: return .select
-        case 0x1C: return .selectOf(try vector { reader throws(Error) in try reader.value() })
+        case 0x1C: return .selectOf(try vector { reader throws(W3C.WebAssembly.Error) in try reader.value() })
         case 0x20: return .localGet(try index())
         case 0x21: return .localSet(try index())
         case 0x22: return .localTee(try index())
@@ -93,7 +93,7 @@ extension W3C.WebAssembly.Reader {
         }
     }
 
-    private mutating func control(_ opcode: UInt8, at start: Int) throws(Error) -> Instruction {
+    private mutating func control(_ opcode: UInt8, at start: Int) throws(W3C.WebAssembly.Error) -> W3C.WebAssembly.Instruction {
         switch opcode {
         case 0x00: return .unreachable
         case 0x01: return .nop
@@ -109,7 +109,7 @@ extension W3C.WebAssembly.Reader {
         case 0x0D: return .brIf(try index())
 
         case 0x0E:
-            let labels = try vector { reader throws(Error) in try reader.index() }
+            let labels = try vector { reader throws(W3C.WebAssembly.Error) in try reader.index() }
             return .brTable(labels, otherwise: try index())
 
         case 0x0F: return .return
@@ -123,9 +123,9 @@ extension W3C.WebAssembly.Reader {
         }
     }
 
-    private mutating func prefixed(at start: Int) throws(Error) -> Instruction {
+    private mutating func prefixed(at start: Int) throws(W3C.WebAssembly.Error) -> W3C.WebAssembly.Instruction {
         let number = try unsigned()
-        if let byte = UInt8(exactly: number), let saturating = Instruction.Saturating(rawValue: byte) { return .saturating(saturating) }
+        if let byte = UInt8(exactly: number), let saturating = W3C.WebAssembly.Instruction.Saturating(rawValue: byte) { return .saturating(saturating) }
         switch number {
         case 8:
             let data = try index()

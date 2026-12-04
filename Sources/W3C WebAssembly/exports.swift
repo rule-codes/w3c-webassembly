@@ -1,2 +1,3 @@
 @_exported public import Byte
+@_exported public import Ordinal
 @_exported public import W3C

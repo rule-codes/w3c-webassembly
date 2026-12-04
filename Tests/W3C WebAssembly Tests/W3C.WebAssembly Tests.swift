@@ -18,8 +18,8 @@ extension `W3C.WebAssembly Tests` {
             let export: [UInt8] = [7, 7, 1, 3, 0x61, 0x64, 0x64, 0, 0]
             let code: [UInt8] = [10, 9, 1, 7, 0, 0x20, 0, 0x20, 1, 0x6A, 0x0B]
             let module = try W3C.WebAssembly.Module.parse(Self.module(Self.types, Self.function, export, code))
-            #expect(module.signature(of: 0) == .init(parameters: [.i32, .i32], results: [.i32]))
-            #expect(module.exports == [.init(name: "add", kind: .function, index: 0)])
+            #expect(module.signature(of: Ordinal(UInt(0))) == .init(parameters: [.i32, .i32], results: [.i32]))
+            #expect(module.exports == [.init(name: "add", kind: .function, index: Ordinal(UInt(0)))])
             #expect(module.functions[0].body == [.localGet(0), .localGet(1), .numeric(.i32Add)])
         }
 

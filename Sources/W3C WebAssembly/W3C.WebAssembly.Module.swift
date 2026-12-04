@@ -28,7 +28,8 @@ extension W3C.WebAssembly.Module {
     }
 
     /// The type of the function at an index, imported functions first, or nil where there is none.
-    public func signature(of index: Int) -> W3C.WebAssembly.Signature? {
+    public func signature(of position: Ordinal) -> W3C.WebAssembly.Signature? {
+        let index = Int(bitPattern: position)
         let imported = imported
         let type: Int
         if imported.indices.contains(index) {
@@ -39,5 +40,12 @@ extension W3C.WebAssembly.Module {
             return nil
         }
         return types.indices.contains(type) ? types[type] : nil
+    }
+}
+
+extension W3C.WebAssembly.Module {
+    @available(*, deprecated, message: "rewrite: signature(of: Ordinal(UInt($0)))")
+    public func signature(of index: Int) -> W3C.WebAssembly.Signature? {
+        signature(of: Ordinal(UInt(index)))
     }
 }
