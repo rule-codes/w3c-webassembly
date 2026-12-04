@@ -49,23 +49,3 @@ extension W3C.WebAssembly {
         case refFunc(Int)
     }
 }
-
-extension W3C.WebAssembly.Instruction {
-    /// What a block takes and gives: nothing, one result, or a function type by its index.
-    public enum Block: Sendable, Hashable {
-        case empty
-        case result(W3C.WebAssembly.Value)
-        case type(Int)
-    }
-
-    /// Where a load or a store reaches: an offset added to its operand, and the alignment promised, as a power of two.
-    public struct Address: Sendable, Hashable {
-        public var offset: UInt32
-        public var alignment: UInt32
-
-        public init(offset: UInt32, alignment: UInt32) {
-            self.offset = offset
-            self.alignment = alignment
-        }
-    }
-}

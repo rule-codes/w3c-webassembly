@@ -72,12 +72,15 @@ extension W3C.WebAssembly.Reader {
         case 0x24: return .globalSet(try index())
         case 0x25: return .tableGet(try index())
         case 0x26: return .tableSet(try index())
+
         case 0x3F:
             try zero()
             return .memorySize
+
         case 0x40:
             try zero()
             return .memoryGrow
+
         case 0x41: return .i32(try signed(Int32.self))
         case 0x42: return .i64(try signed(Int64.self))
         case 0x43: return .f32(try fixed(UInt32.self))
@@ -96,20 +99,26 @@ extension W3C.WebAssembly.Reader {
         case 0x01: return .nop
         case 0x02: return .block(try block(), try expression())
         case 0x03: return .loop(try block(), try expression())
+
         case 0x04:
             let block = try block()
             let (then, end) = try run()
             return .if(block, then: then, else: end == .otherwise ? try expression() : [])
+
         case 0x0C: return .br(try index())
         case 0x0D: return .brIf(try index())
+
         case 0x0E:
             let labels = try vector { reader throws(Error) in try reader.index() }
             return .brTable(labels, otherwise: try index())
+
         case 0x0F: return .return
         case 0x10: return .call(try index())
+
         case 0x11:
             let type = try index()
             return .callIndirect(type: type, table: try index())
+
         default: throw .opcode(UInt32(opcode), offset: start)
         }
     }
@@ -122,21 +131,28 @@ extension W3C.WebAssembly.Reader {
             let data = try index()
             try zero()
             return .memoryInit(data: data)
+
         case 9: return .dataDrop(try index())
+
         case 10:
             try zero()
             try zero()
             return .memoryCopy
+
         case 11:
             try zero()
             return .memoryFill
+
         case 12:
             let element = try index()
             return .tableInit(table: try index(), element: element)
+
         case 13: return .elemDrop(try index())
+
         case 14:
             let to = try index()
             return .tableCopy(to: to, from: try index())
+
         case 15: return .tableGrow(try index())
         case 16: return .tableSize(try index())
         case 17: return .tableFill(try index())

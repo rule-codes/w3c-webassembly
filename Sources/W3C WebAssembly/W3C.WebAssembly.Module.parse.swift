@@ -16,6 +16,7 @@ extension W3C.WebAssembly.Module {
             var section = W3C.WebAssembly.Reader(rest: try reader.bytes(length))
             switch id {
             case 3: types = try section.vector { reader throws(W3C.WebAssembly.Error) in try reader.index() }
+
             case 10:
                 let end = section.rest.endIndex
                 let found = try section.vector { reader throws(W3C.WebAssembly.Error) in try reader.body() }
@@ -23,6 +24,7 @@ extension W3C.WebAssembly.Module {
                 bodies = found.count
                 guard found.count == types.count else { throw .functions(declared: types.count, defined: found.count) }
                 module.functions = zip(types, found).map { .init(type: $0, locals: $1.locals, body: $1.body) }
+
             default: try module.read(id, from: &section, at: start)
             }
             guard section.rest.isEmpty else { throw .length(offset: start) }
@@ -37,14 +39,17 @@ extension W3C.WebAssembly.Module {
             let name = try section.name()
             custom.append(.init(name: name, bytes: Array(section.rest)))
             section.rest = section.rest.suffix(0)
+
         case 1: types = try section.vector { reader throws(W3C.WebAssembly.Error) in try reader.signature() }
         case 2: imports = try section.vector { reader throws(W3C.WebAssembly.Error) in try reader.imported() }
         case 4: tables = try section.vector { reader throws(W3C.WebAssembly.Error) in try reader.table() }
         case 5: memories = try section.vector { reader throws(W3C.WebAssembly.Error) in try reader.limits() }
+
         case 6:
             globals = try section.vector { reader throws(W3C.WebAssembly.Error) in
                 .init(kind: try reader.global(), initial: try reader.expression())
             }
+
         case 7: exports = try section.vector { reader throws(W3C.WebAssembly.Error) in try reader.exported() }
         case 8: self.start = try section.index()
         case 9: elements = try section.vector { reader throws(W3C.WebAssembly.Error) in try reader.element() }
