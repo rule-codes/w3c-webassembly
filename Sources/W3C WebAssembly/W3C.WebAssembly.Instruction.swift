@@ -1,6 +1,5 @@
 extension W3C.WebAssembly {
-    /// An instruction. Blocks hold their own instructions, and a label is counted outward from the innermost block.
-    public indirect enum Instruction: Sendable, Hashable {
+    @frozen public indirect enum Instruction: Sendable, Hashable {
         case unreachable
         case nop
         case block(Block, [Instruction])
@@ -38,9 +37,7 @@ extension W3C.WebAssembly {
         case tableFill(Int)
         case i32(Int32)
         case i64(Int64)
-        /// A constant by its bit pattern.
         case f32(UInt32)
-        /// A constant by its bit pattern.
         case f64(UInt64)
         case numeric(Numeric)
         case saturating(Saturating)

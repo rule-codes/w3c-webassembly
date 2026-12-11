@@ -1,6 +1,5 @@
 extension W3C.WebAssembly {
-    /// The type of a value, by its byte in the binary format.
-    public enum Value: UInt8, Sendable, Hashable, CaseIterable {
+    @frozen public enum Value: UInt8, Sendable, Hashable, CaseIterable {
         case i32 = 0x7F
         case i64 = 0x7E
         case f32 = 0x7D

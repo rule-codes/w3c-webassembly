@@ -1,8 +1,7 @@
 public import Byte
 
 extension W3C.WebAssembly {
-    /// A custom section: a name, and bytes whose meaning the name gives.
-    public struct Section: Sendable, Hashable {
+    @frozen public struct Section: Sendable, Hashable {
         public var name: String
         public var bytes: [Byte]
 

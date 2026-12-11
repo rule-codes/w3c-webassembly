@@ -1,6 +1,5 @@
 extension W3C.WebAssembly {
-    /// A module: everything its binary format holds.
-    public struct Module: Sendable, Hashable {
+    @frozen public struct Module: Sendable, Hashable {
         public var types: [Signature] = []
         public var imports: [Import] = []
         public var functions: [Function] = []
@@ -8,7 +7,6 @@ extension W3C.WebAssembly {
         public var memories: [Limits] = []
         public var globals: [Global] = []
         public var exports: [Export] = []
-        /// The index of the function that runs when the module starts.
         public var start: Int?
         public var elements: [Element] = []
         public var data: [Data] = []
@@ -19,7 +17,6 @@ extension W3C.WebAssembly {
 }
 
 extension W3C.WebAssembly.Module {
-    /// The imported functions, in the order of their indices.
     public var imported: [(module: String, name: String, type: Int)] {
         imports.compactMap {
             guard case .function(let type) = $0.kind else { return nil }
@@ -27,7 +24,6 @@ extension W3C.WebAssembly.Module {
         }
     }
 
-    /// The type of the function at an index, imported functions first, or nil where there is none.
     public func signature(of position: Ordinal) -> W3C.WebAssembly.Signature? {
         let index = Int(bitPattern: position)
         let imported = imported

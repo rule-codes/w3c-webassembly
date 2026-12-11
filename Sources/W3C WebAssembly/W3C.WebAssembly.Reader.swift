@@ -2,7 +2,6 @@ internal import Binary
 internal import Byte
 
 extension W3C.WebAssembly {
-    /// A position in a module's bytes.
     struct Reader {
         var rest: ArraySlice<Byte>
     }
@@ -42,7 +41,6 @@ extension W3C.WebAssembly.Reader {
         }
     }
 
-    /// An unsigned number of fixed width, its lowest byte first.
     mutating func fixed<Number: UnsignedInteger & FixedWidthInteger>(_: Number.Type) throws(W3C.WebAssembly.Error) -> Number {
         var number: Number = 0
         var shift = 0

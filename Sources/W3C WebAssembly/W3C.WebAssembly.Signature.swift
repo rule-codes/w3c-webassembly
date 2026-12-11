@@ -1,6 +1,5 @@
 extension W3C.WebAssembly {
-    /// A function type: what a function takes and what it gives.
-    public struct Signature: Sendable, Hashable {
+    @frozen public struct Signature: Sendable, Hashable {
         public var parameters: [Value]
         public var results: [Value]
 

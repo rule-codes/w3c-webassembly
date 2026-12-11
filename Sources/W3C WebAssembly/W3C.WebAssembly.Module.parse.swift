@@ -1,7 +1,6 @@
 public import Byte
 
 extension W3C.WebAssembly.Module {
-    /// The module a binary holds.
     public static func parse(_ bytes: [Byte]) throws(W3C.WebAssembly.Error) -> Self {
         let header: [UInt8] = [0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00]
         guard bytes.prefix(8).map(\.bitPattern) == header else { throw .header }

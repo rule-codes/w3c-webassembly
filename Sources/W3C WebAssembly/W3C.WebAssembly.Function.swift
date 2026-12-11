@@ -1,11 +1,9 @@
 extension W3C.WebAssembly {
-    /// A function of the module: the index of its type, its locals after its parameters, and its body.
-    public struct Function: Sendable, Hashable {
+    @frozen public struct Function: Sendable, Hashable {
         public var type: Int
         public var locals: [Value]
         public var body: [Instruction]
 
-        /// A function whose type is at index `type` of the module's types.
         public init(type: Ordinal, locals: [Value], body: [Instruction]) {
             self.type = Int(bitPattern: type)
             self.locals = locals

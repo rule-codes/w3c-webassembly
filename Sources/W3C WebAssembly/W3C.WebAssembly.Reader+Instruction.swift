@@ -1,13 +1,11 @@
 internal import Byte
 
 extension W3C.WebAssembly.Reader {
-    /// What ends a run of instructions.
     enum End {
         case end
         case otherwise
     }
 
-    /// An expression: instructions up to their end.
     mutating func expression() throws(W3C.WebAssembly.Error) -> [W3C.WebAssembly.Instruction] {
         let start = offset
         let (instructions, end) = try run()

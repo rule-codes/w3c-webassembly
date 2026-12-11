@@ -1,6 +1,5 @@
 extension W3C.WebAssembly {
-    /// Something the module takes from outside, by module and name.
-    public struct Import: Sendable, Hashable {
+    @frozen public struct Import: Sendable, Hashable {
         public var module: String
         public var name: String
         public var kind: Kind
