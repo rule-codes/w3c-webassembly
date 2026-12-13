@@ -38,10 +38,3 @@ extension W3C.WebAssembly.Module {
         return types.indices.contains(type) ? types[type] : nil
     }
 }
-
-extension W3C.WebAssembly.Module {
-    @available(*, deprecated, message: "rewrite: signature(of: Ordinal(UInt($0)))")
-    public func signature(of index: Int) -> W3C.WebAssembly.Signature? {
-        signature(of: Ordinal(UInt(index)))
-    }
-}

@@ -11,10 +11,3 @@ extension W3C.WebAssembly {
         }
     }
 }
-
-extension W3C.WebAssembly.Export {
-    @available(*, deprecated, message: "rewrite: Export.init(name: $0, kind: $1, index: Ordinal(UInt($2)))")
-    public init(name: String, kind: Kind, index: Int) {
-        self.init(name: name, kind: kind, index: Ordinal(UInt(index)))
-    }
-}

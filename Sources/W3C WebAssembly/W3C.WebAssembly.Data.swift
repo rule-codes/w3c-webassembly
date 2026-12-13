@@ -13,10 +13,3 @@ extension W3C.WebAssembly {
         }
     }
 }
-
-extension W3C.WebAssembly.Data {
-    @available(*, deprecated, message: "rewrite: Data.init(memory: Ordinal(UInt($0)), offset: $1, bytes: $2)")
-    public init(memory: Int, offset: [W3C.WebAssembly.Instruction]?, bytes: [Byte]) {
-        self.init(memory: Ordinal(UInt(memory)), offset: offset, bytes: bytes)
-    }
-}
