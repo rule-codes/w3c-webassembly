@@ -1,11 +1,54 @@
 # w3c-webassembly
 
-Use this package when you have a WebAssembly binary and need its contents as values: types, imports, functions with their instructions, globals, exports and data. Start from `W3C.WebAssembly.Module.parse(_:)`. It does not validate a module's typing, run it, or write it back.
+Use this package when you have a WebAssembly binary and need its contents as values: types, imports, functions with their instructions, globals, exports and data.
 
-## Laws
+Class: standard.
 
-- The model is the WebAssembly Core Specification's structure: function indices count imported functions first, and instructions nest as blocks do in the text format.
-- The reader covers the numeric, reference, table, memory and control instructions. A vector (SIMD) or proposal instruction throws `.opcode`, with the byte offset it stands at.
-- Floating-point constants are kept as bit patterns, so a NaN keeps its payload.
-- Every section's contents must fill the section exactly; a custom section's bytes are kept as they are.
-- Offsets in errors count from the first byte of the module.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/w3c-webassembly", branch: "main")`
+- `.product(name: "W3C WebAssembly", package: "w3c-webassembly")`
+
+## Products
+
+- `W3C WebAssembly` (library)
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### W3C_WebAssembly
+
+- `W3C.WebAssembly` (enum)
+- `W3C.WebAssembly.Data` (struct)
+- `W3C.WebAssembly.Element` (struct)
+- `W3C.WebAssembly.Element.Mode` (enum)
+- `W3C.WebAssembly.Error` (enum)
+- `W3C.WebAssembly.Export` (struct)
+- `W3C.WebAssembly.Export.Kind` (enum)
+- `W3C.WebAssembly.Function` (struct)
+- `W3C.WebAssembly.Global` (struct)
+- `W3C.WebAssembly.Global.Kind` (struct)
+- `W3C.WebAssembly.Import` (struct)
+- `W3C.WebAssembly.Import.Kind` (enum)
+- `W3C.WebAssembly.Instruction` (enum)
+- `W3C.WebAssembly.Instruction.Address` (struct)
+- `W3C.WebAssembly.Instruction.Block` (enum)
+- `W3C.WebAssembly.Instruction.Load` (enum)
+- `W3C.WebAssembly.Instruction.Numeric` (enum)
+- `W3C.WebAssembly.Instruction.Saturating` (enum)
+- `W3C.WebAssembly.Instruction.Store` (enum)
+- `W3C.WebAssembly.Limits` (struct)
+- `W3C.WebAssembly.Module` (struct)
+- `W3C.WebAssembly.Section` (struct)
+- `W3C.WebAssembly.Signature` (struct)
+- `W3C.WebAssembly.Table` (struct)
+- `W3C.WebAssembly.Value` (enum)
