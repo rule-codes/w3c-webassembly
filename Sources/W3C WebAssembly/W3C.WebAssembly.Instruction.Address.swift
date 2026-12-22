@@ -1,6 +1,6 @@
 extension W3C.WebAssembly.Instruction {
 
-    @frozen public struct Address: Sendable, Hashable {
+    @frozen public struct Address: Hashable {
         public var offset: UInt32
         public var alignment: UInt32
 

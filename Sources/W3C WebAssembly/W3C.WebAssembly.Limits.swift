@@ -1,5 +1,5 @@
 extension W3C.WebAssembly {
-    @frozen public struct Limits: Sendable, Hashable {
+    @frozen public struct Limits: Hashable {
         public var minimum: UInt32
         public var maximum: UInt32?
 

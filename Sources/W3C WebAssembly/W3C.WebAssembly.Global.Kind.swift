@@ -1,5 +1,5 @@
 extension W3C.WebAssembly.Global {
-    @frozen public struct Kind: Sendable, Hashable {
+    @frozen public struct Kind: Hashable {
         public var value: W3C.WebAssembly.Value
         public var mutable: Bool
 

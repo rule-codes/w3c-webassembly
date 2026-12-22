@@ -1,5 +1,5 @@
 extension W3C.WebAssembly {
-    @frozen public enum Value: UInt8, Sendable, Hashable, CaseIterable {
+    @frozen public enum Value: UInt8, Hashable, CaseIterable {
         case i32 = 0x7F
         case i64 = 0x7E
         case f32 = 0x7D

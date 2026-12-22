@@ -1,5 +1,5 @@
 extension W3C.WebAssembly {
-    @frozen public struct Export: Sendable, Hashable {
+    @frozen public struct Export: Hashable {
         public var name: String
         public var kind: Kind
         public var index: Int

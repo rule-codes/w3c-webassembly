@@ -1,5 +1,5 @@
 extension W3C.WebAssembly {
-    @frozen public struct Table: Sendable, Hashable {
+    @frozen public struct Table: Hashable {
         public var element: Value
         public var limits: Limits
 

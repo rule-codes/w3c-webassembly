@@ -1,5 +1,5 @@
 extension W3C.WebAssembly {
-    @frozen public enum Error: Swift.Error, Sendable, Hashable {
+    @frozen public enum Error: Swift.Error, Hashable {
         case header
         case end(offset: Int)
         case number(offset: Int)

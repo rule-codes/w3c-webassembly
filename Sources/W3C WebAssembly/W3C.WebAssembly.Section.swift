@@ -1,7 +1,7 @@
 public import Byte
 
 extension W3C.WebAssembly {
-    @frozen public struct Section: Sendable, Hashable {
+    @frozen public struct Section: Hashable {
         public var name: String
         public var bytes: [Byte]
 

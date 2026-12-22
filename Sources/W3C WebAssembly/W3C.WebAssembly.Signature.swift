@@ -1,5 +1,5 @@
 extension W3C.WebAssembly {
-    @frozen public struct Signature: Sendable, Hashable {
+    @frozen public struct Signature: Hashable {
         public var parameters: [Value]
         public var results: [Value]
 

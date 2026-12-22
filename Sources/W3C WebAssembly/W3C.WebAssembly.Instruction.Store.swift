@@ -1,5 +1,5 @@
 extension W3C.WebAssembly.Instruction {
-    @frozen public enum Store: UInt8, Sendable, Hashable, CaseIterable {
+    @frozen public enum Store: UInt8, Hashable, CaseIterable {
         case i32Store = 0x36
         case i64Store = 0x37
         case f32Store = 0x38

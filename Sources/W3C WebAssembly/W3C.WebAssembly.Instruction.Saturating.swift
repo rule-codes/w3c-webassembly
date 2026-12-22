@@ -1,5 +1,5 @@
 extension W3C.WebAssembly.Instruction {
-    @frozen public enum Saturating: UInt8, Sendable, Hashable, CaseIterable {
+    @frozen public enum Saturating: UInt8, Hashable, CaseIterable {
         case i32TruncSatF32S = 0x00
         case i32TruncSatF32U = 0x01
         case i32TruncSatF64S = 0x02
