@@ -28,7 +28,7 @@ extension W3C.WebAssembly.Reader {
 
     private mutating func block() throws(W3C.WebAssembly.Error) -> W3C.WebAssembly.Instruction.Block {
         let start = offset
-        if let first = rest.first?.bitPattern {
+        if let first {
             if first == 0x40 {
                 _ = try byte()
                 return .empty

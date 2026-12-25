@@ -1,4 +1,7 @@
+internal import Binary
 public import Byte
+internal import Ordinal
+internal import Span
 
 extension W3C.WebAssembly.Module {
     public static func parse(_ bytes: [Byte]) throws(W3C.WebAssembly.Error) -> Self {
@@ -7,26 +10,30 @@ extension W3C.WebAssembly.Module {
         var module = Self()
         var types: [Int] = []
         var bodies = 0
-        var reader = W3C.WebAssembly.Reader(rest: bytes.dropFirst(8))
-        while !reader.rest.isEmpty {
+        var reader: W3C.WebAssembly.Reader
+        do throws(Binary.Reader<Swift.Span<Byte>>.Error) {
+            reader = .init(try Binary.Reader(storage: bytes.span, index: 8))
+        } catch {
+            throw .header
+        }
+        while !reader.isAtEnd {
             let start = reader.offset
             let id = try reader.byte()
             let length = try reader.index()
-            var section = W3C.WebAssembly.Reader(rest: try reader.bytes(length))
+            var section = try reader.split(length)
             switch id {
             case 3: types = try section.vector { reader throws(W3C.WebAssembly.Error) in try reader.index() }
 
             case 10:
-                let end = section.rest.endIndex
                 let found = try section.vector { reader throws(W3C.WebAssembly.Error) in try reader.body() }
-                guard end == section.rest.startIndex else { throw .length(offset: start) }
+                guard section.isAtEnd else { throw .length(offset: start) }
                 bodies = found.count
                 guard found.count == types.count else { throw .functions(declared: types.count, defined: found.count) }
                 module.functions = zip(types, found).map { .init(type: Ordinal(UInt($0)), locals: $1.locals, body: $1.body) }
 
             default: try module.read(id, from: &section, at: start)
             }
-            guard section.rest.isEmpty else { throw .length(offset: start) }
+            guard section.isAtEnd else { throw .length(offset: start) }
         }
         guard bodies == types.count else { throw .functions(declared: types.count, defined: bodies) }
         return module
@@ -36,8 +43,7 @@ extension W3C.WebAssembly.Module {
         switch id {
         case 0:
             let name = try section.name()
-            custom.append(.init(name: name, bytes: Array(section.rest)))
-            section.rest = section.rest.suffix(0)
+            custom.append(.init(name: name, bytes: section.rest()))
 
         case 1: types = try section.vector { reader throws(W3C.WebAssembly.Error) in try reader.signature() }
         case 2: imports = try section.vector { reader throws(W3C.WebAssembly.Error) in try reader.imported() }
@@ -95,7 +101,7 @@ extension W3C.WebAssembly.Reader {
     fileprivate mutating func body() throws(W3C.WebAssembly.Error) -> (locals: [W3C.WebAssembly.Value], body: [W3C.WebAssembly.Instruction]) {
         let start = offset
         let length = try index()
-        var inner = W3C.WebAssembly.Reader(rest: try bytes(length))
+        var inner = try split(length)
         var locals: [W3C.WebAssembly.Value] = []
         let groups = try inner.index()
         for _ in 0..<groups {
@@ -103,7 +109,7 @@ extension W3C.WebAssembly.Reader {
             locals += Array(repeating: try inner.value(), count: count)
         }
         let body = try inner.expression()
-        guard inner.rest.isEmpty else { throw .length(offset: start) }
+        guard inner.isAtEnd else { throw .length(offset: start) }
         return (locals, body)
     }
 
@@ -114,7 +120,7 @@ extension W3C.WebAssembly.Reader {
         let memory = mode == 2 ? try index() : 0
         let offset = mode == 1 ? nil : try expression()
         let length = try index()
-        return .init(memory: Ordinal(UInt(memory)), offset: offset, bytes: Array(try bytes(length)))
+        return .init(memory: Ordinal(UInt(memory)), offset: offset, bytes: try bytes(length))
     }
 
     fileprivate mutating func element() throws(W3C.WebAssembly.Error) -> W3C.WebAssembly.Element {

@@ -1,30 +1,66 @@
 internal import Binary
 internal import Byte
+internal import Cardinal
+internal import Ordinal
+internal import Span
 
 extension W3C.WebAssembly {
-    struct Reader {
-        var rest: ArraySlice<Byte>
+    struct Reader: ~Copyable, ~Escapable {
+        var input: Binary.Reader<Swift.Span<Byte>>
+
+        @_lifetime(copy input)
+        init(_ input: consuming Binary.Reader<Swift.Span<Byte>>) {
+            self.input = input
+        }
     }
 }
 
 extension W3C.WebAssembly.Reader {
-    var offset: Int { rest.startIndex }
+    var offset: Int { Int(bitPattern: input.index) }
+
+    var isAtEnd: Bool { input.isAtEnd }
+
+    var first: UInt8? { input.first?.bitPattern }
 
     mutating func byte() throws(W3C.WebAssembly.Error) -> UInt8 {
-        guard let byte = rest.popFirst() else { throw .end(offset: offset) }
-        return byte.bitPattern
+        do throws(Binary.Reader<Swift.Span<Byte>>.Error) {
+            return try input.byte().bitPattern
+        } catch {
+            throw .end(offset: offset)
+        }
     }
 
-    mutating func bytes(_ count: Int) throws(W3C.WebAssembly.Error) -> ArraySlice<Byte> {
-        guard rest.count >= count else { throw .end(offset: offset) }
-        defer { rest = rest.dropFirst(count) }
-        return rest.prefix(count)
+    @_lifetime(copy self)
+    mutating func split(_ count: Int) throws(W3C.WebAssembly.Error) -> Self {
+        do throws(Binary.Reader<Swift.Span<Byte>>.Error) {
+            return Self(try input.split(Cardinal(UInt(count))))
+        } catch {
+            throw .end(offset: offset)
+        }
+    }
+
+    mutating func bytes(_ count: Int) throws(W3C.WebAssembly.Error) -> [Byte] {
+        var piece = try split(count)
+        return piece.rest()
+    }
+
+    mutating func rest() -> [Byte] {
+        let rest = Self.copy(input.bytes)
+        input.move(__unchecked: (), to: input.end)
+        return rest
+    }
+
+    private static func copy(_ bytes: borrowing Swift.Span<Byte>) -> [Byte] {
+        var copy: [Byte] = []
+        copy.reserveCapacity(bytes.count)
+        for index in bytes.indices { copy.append(bytes[index]) }
+        return copy
     }
 
     mutating func unsigned() throws(W3C.WebAssembly.Error) -> UInt32 {
         let start = offset
         do throws(Binary.LEB128.Error) {
-            return try Binary.LEB128.Unsigned<UInt32>().parse(&rest)
+            return try input.leb128(UInt32.self)
         } catch {
             throw error == .unterminated ? .end(offset: offset) : .number(offset: start)
         }
@@ -35,20 +71,18 @@ extension W3C.WebAssembly.Reader {
     mutating func signed<Number: SignedInteger & FixedWidthInteger>(_: Number.Type) throws(W3C.WebAssembly.Error) -> Number {
         let start = offset
         do throws(Binary.LEB128.Error) {
-            return try Binary.LEB128.Signed<Number>().parse(&rest)
+            return try input.leb128(Number.self)
         } catch {
             throw error == .unterminated ? .end(offset: offset) : .number(offset: start)
         }
     }
 
     mutating func fixed<Number: UnsignedInteger & FixedWidthInteger>(_: Number.Type) throws(W3C.WebAssembly.Error) -> Number {
-        var number: Number = 0
-        var shift = 0
-        for byte in try bytes(Number.bitWidth / 8) {
-            number |= Number(byte.bitPattern) << shift
-            shift += 8
+        do throws(Binary.Reader<Swift.Span<Byte>>.Error) {
+            return try input.integer(Number.self, endianness: .little)
+        } catch {
+            throw .end(offset: offset)
         }
-        return number
     }
 
     mutating func name() throws(W3C.WebAssembly.Error) -> String {
