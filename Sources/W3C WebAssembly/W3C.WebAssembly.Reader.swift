@@ -114,6 +114,15 @@ extension W3C.WebAssembly.Reader {
         return value
     }
 
+    mutating func reference() throws(W3C.WebAssembly.Error) -> W3C.WebAssembly.Value {
+        let start = offset
+        let byte = try byte()
+        guard let value = W3C.WebAssembly.Value(rawValue: byte), value == .funcref || value == .externref else {
+            throw .byte(byte, offset: start)
+        }
+        return value
+    }
+
     mutating func flag() throws(W3C.WebAssembly.Error) -> Bool {
         let start = offset
         let byte = try byte()
@@ -127,7 +136,7 @@ extension W3C.WebAssembly.Reader {
     }
 
     mutating func table() throws(W3C.WebAssembly.Error) -> W3C.WebAssembly.Table {
-        .init(element: try value(), limits: try limits())
+        .init(element: try reference(), limits: try limits())
     }
 
     mutating func global() throws(W3C.WebAssembly.Error) -> W3C.WebAssembly.Global.Kind {

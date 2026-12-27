@@ -10,6 +10,8 @@ extension W3C.WebAssembly.Module {
         var module = Self()
         var types: [Int] = []
         var bodies = 0
+        var order = 0
+        var segments: Int?
         var reader = W3C.WebAssembly.Reader(Binary.Reader(storage: bytes.span))
         _ = try reader.split(8)
         while !reader.isAtEnd {
@@ -17,6 +19,11 @@ extension W3C.WebAssembly.Module {
             let id = try reader.byte()
             let length = try reader.unsigned()
             var section = try reader.split(length)
+            if id != 0 {
+                let place = try Self.place(of: id, at: start)
+                guard place > order else { throw .order(id, offset: start) }
+                order = place
+            }
             switch id {
             case 3: types = try section.vector { reader throws(W3C.WebAssembly.Error) in try reader.index() }
 
@@ -27,12 +34,28 @@ extension W3C.WebAssembly.Module {
                 guard found.count == types.count else { throw .functions(declared: types.count, defined: found.count) }
                 module.functions = zip(types, found).map { .init(type: Ordinal(UInt(bitPattern: $0)), locals: $1.locals, body: $1.body) }
 
+            case 12: segments = try section.index()
+
             default: try module.read(id, from: &section, at: start)
             }
             guard section.isAtEnd else { throw .length(offset: start) }
         }
         guard bodies == types.count else { throw .functions(declared: types.count, defined: bodies) }
+        let required = segments == nil && module.functions.contains { $0.body.contains(where: \.namesData) }
+        guard !required, segments ?? module.data.count == module.data.count else {
+            throw .data(declared: segments, defined: module.data.count)
+        }
         return module
+    }
+
+    private static func place(of id: UInt8, at start: Int) throws(W3C.WebAssembly.Error) -> Int {
+        switch id {
+        case 1...9: Int(id)
+        case 12: 10
+        case 10: 11
+        case 11: 12
+        default: throw .byte(id, offset: start)
+        }
     }
 
     private mutating func read(_ id: UInt8, from section: inout W3C.WebAssembly.Reader, at start: Int) throws(W3C.WebAssembly.Error) {
@@ -55,7 +78,6 @@ extension W3C.WebAssembly.Module {
         case 8: self.start = try section.index()
         case 9: elements = try section.vector { reader throws(W3C.WebAssembly.Error) in try reader.element() }
         case 11: data = try section.vector { reader throws(W3C.WebAssembly.Error) in try reader.data() }
-        case 12: _ = try section.index()
         default: throw .byte(id, offset: start)
         }
     }
@@ -98,12 +120,17 @@ extension W3C.WebAssembly.Reader {
         let start = offset
         let length = try unsigned()
         var inner = try split(length)
-        var locals: [W3C.WebAssembly.Value] = []
-        let groups = try inner.unsigned()
-        for _ in 0..<groups {
-            let count = try inner.index()
-            locals += Array(repeating: try inner.value(), count: count)
+        let groups = try inner.vector { reader throws(W3C.WebAssembly.Error) -> (count: Int, value: W3C.WebAssembly.Value) in
+            let count = try reader.index()
+            return (count, try reader.value())
         }
+        var total: UInt64 = 0
+        for group in groups {
+            total += UInt64(group.count)
+            guard total <= UInt64(UInt32.max) else { throw .number(offset: start) }
+        }
+        var locals: [W3C.WebAssembly.Value] = []
+        for (count, value) in groups { locals += Array(repeating: value, count: count) }
         let body = try inner.expression()
         guard inner.isAtEnd else { throw .length(offset: start) }
         return (locals, body)
@@ -134,7 +161,7 @@ extension W3C.WebAssembly.Reader {
         var kind = W3C.WebAssembly.Value.funcref
         if form & 3 != 0 {
             if expressions {
-                kind = try value()
+                kind = try reference()
             } else {
                 let start = self.offset
                 let byte = try byte()

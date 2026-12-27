@@ -29,7 +29,8 @@ let package = Package(
             name: "W3C WebAssembly Tests",
             dependencies: [
                 .target(name: "W3C WebAssembly")
-            ]
+            ],
+            exclude: ["Fixtures"]
         ),
     ],
     swiftLanguageModes: [.v6]

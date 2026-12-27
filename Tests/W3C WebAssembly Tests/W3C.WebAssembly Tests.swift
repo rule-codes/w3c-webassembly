@@ -116,11 +116,26 @@ extension `W3C.WebAssembly Tests` {
             #expect(try Self.body([0x0E, 2, 0, 1, 2]) == [.brTable([0, 1], otherwise: 2)])
             #expect(try Self.body([0x11, 0, 1]) == [.callIndirect(type: 0, table: 1)])
             #expect(try Self.body([0xFC, 7]) == [.saturating(.i64TruncSatF64U)])
-            #expect(try Self.body([0xFC, 8, 1, 0, 0xFC, 9, 1]) == [.memoryInit(data: 1), .dataDrop(1)])
             #expect(try Self.body([0xFC, 10, 0, 0, 0xFC, 11, 0]) == [.memoryCopy, .memoryFill])
             #expect(try Self.body([0xFC, 12, 3, 1, 0xFC, 13, 3]) == [.tableInit(table: 1, element: 3), .elemDrop(3)])
             #expect(try Self.body([0xFC, 14, 1, 2]) == [.tableCopy(to: 1, from: 2)])
             #expect(try Self.body([0xFC, 15, 1, 0xFC, 16, 2, 0xFC, 17, 3]) == [.tableGrow(1), .tableSize(2), .tableFill(3)])
+        }
+
+        @Test
+        func `An instruction that names a data segment is read where the data count is stated`() throws {
+            let code = Self.section(10, [1, 9, 0, 0xFC, 8, 1, 0, 0xFC, 9, 1, 0x0B])
+            let data = Self.section(11, [2, 1, 0, 1, 0])
+            let module = try W3C.WebAssembly.Module.parse(
+                Self.module(Self.types, Self.function, Self.section(12, [2]), code, data)
+            )
+            #expect(module.functions[0].body == [.memoryInit(data: 1), .dataDrop(1)])
+        }
+
+        @Test
+        func `A table and a null reference have a reference type`() {
+            #expect(Self.error([4, 4, 1, 0x7F, 0, 0]) == .byte(0x7F, offset: 11))
+            #expect(Self.error([6, 6, 1, 0x70, 0, 0xD0, 0x7F, 0x0B]) == .byte(0x7F, offset: 14))
         }
 
         @Test

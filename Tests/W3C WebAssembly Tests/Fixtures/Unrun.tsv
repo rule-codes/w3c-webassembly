@@ -1,0 +1,34 @@
+align.wast	it needs a running module, and the package does not execute	48
+align.wast	the module is decoded, but that it is invalid is not judged: the package does not validate	5
+align.wast	the module is in text form, and the package reads the binary form alone	110
+binary.wast	the module is decoded, but that it is invalid is not judged: the package does not validate	1
+data.wast	it needs a running module, and the package does not execute	2
+data.wast	the module is decoded, but that it is invalid is not judged: the package does not validate	5
+data.wast	the module is in text form, and the package reads the binary form alone	62
+elem.wast	it needs a running module, and the package does not execute	39
+elem.wast	the module is decoded, but that it is invalid is not judged: the package does not validate	1
+elem.wast	the module is in text form, and the package reads the binary form alone	102
+float_literals.wast	it needs a running module, and the package does not execute	99
+float_literals.wast	the module is in text form, and the package reads the binary form alone	79
+global.wast	it needs a running module, and the package does not execute	68
+global.wast	the module is in text form, and the package reads the binary form alone	52
+proposals/compact-import-section/binary-compact-imports.wast	it needs a running module, and the package does not execute	5
+proposals/compact-import-section/binary-compact-imports.wast	the module is in text form, and the package reads the binary form alone	2
+proposals/compact-import-section/legacy/no_compact_imports.wast	it needs a running module, and the package does not execute	1
+proposals/compact-import-section/legacy/no_compact_imports.wast	the module is in text form, and the package reads the binary form alone	15
+proposals/custom-descriptors/binary.wast	the module is decoded, but that it is invalid is not judged: the package does not validate	1
+proposals/custom-descriptors/exact-func-import.wast	it needs a running module, and the package does not execute	16
+proposals/custom-descriptors/exact-func-import.wast	the module is in text form, and the package reads the binary form alone	15
+proposals/custom-descriptors/exact.wast	the module is decoded, but that it is invalid is not judged: the package does not validate	1
+proposals/custom-descriptors/exact.wast	the module is in text form, and the package reads the binary form alone	32
+proposals/custom-descriptors/ref_get_desc.wast	it needs a running module, and the package does not execute	20
+proposals/custom-descriptors/ref_get_desc.wast	the module is in text form, and the package reads the binary form alone	18
+proposals/custom-page-sizes/binary.wast	the module is decoded, but that it is invalid is not judged: the package does not validate	1
+proposals/custom-page-sizes/custom-page-sizes-invalid.wast	it needs a running module, and the package does not execute	1
+proposals/custom-page-sizes/custom-page-sizes-invalid.wast	the module is in text form, and the package reads the binary form alone	21
+proposals/wide-arithmetic/legacy/no_wide_arithmetic.wast	it needs a running module, and the package does not execute	7
+proposals/wide-arithmetic/legacy/no_wide_arithmetic.wast	the module is in text form, and the package reads the binary form alone	18
+proposals/wide-arithmetic/wide-arithmetic.wast	it needs a running module, and the package does not execute	99
+proposals/wide-arithmetic/wide-arithmetic.wast	the module is in text form, and the package reads the binary form alone	9
+simd_const.wast	it needs a running module, and the package does not execute	265
+simd_const.wast	the module is in text form, and the package reads the binary form alone	487

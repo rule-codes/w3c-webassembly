@@ -1,0 +1,35 @@
+align.wast:948	a memory index in the memop flags (multiple memories) is not read
+binary.wast:1237	typed references (WebAssembly 3.0 function references and GC) are not read
+binary_leb128_64.wast:1	64-bit memories (memory64) are not read
+elem.wast:474	typed references (WebAssembly 3.0 function references and GC) are not read: a table with an initial value and a non-null element type
+elem.wast:491	typed references (WebAssembly 3.0 function references and GC) are not read: a table with an initial value and a non-null element type
+elem.wast:508	typed references (WebAssembly 3.0 function references and GC) are not read: a table with an initial value and a non-null element type
+elem.wast:525	typed references (WebAssembly 3.0 function references and GC) are not read: a table with an initial value and a non-null element type
+elem.wast:545	typed references (WebAssembly 3.0 function references and GC) are not read: a table with an initial value and a non-null element type
+elem.wast:565	typed references (WebAssembly 3.0 function references and GC) are not read: a table with an initial value and a non-null element type
+elem.wast:582	typed references (WebAssembly 3.0 function references and GC) are not read: a table with an initial value and a non-null element type
+elem.wast:599	typed references (WebAssembly 3.0 function references and GC) are not read: a table with an initial value and a non-null element type
+proposals/compact-import-section/binary-compact-imports.wast:16	the compact import section proposal is not read
+proposals/compact-import-section/binary-compact-imports.wast:42	the compact import section proposal is not read
+proposals/compact-import-section/binary-compact-imports.wast:73	the compact import section proposal is not read
+proposals/compact-import-section/binary-compact-imports.wast:84	the compact import section proposal is not read
+proposals/compact-import-section/legacy/no_compact_imports.wast:13	the compact import section proposal is not read
+proposals/compact-import-section/legacy/no_compact_imports.wast:28	the compact import section proposal is not read
+proposals/compact-import-section/legacy/no_compact_imports.wast:62	legacy exception handling (try) is not read
+proposals/custom-descriptors/binary-descriptors.wast:2	the custom descriptors proposal (on GC types and recursion groups) is not read
+proposals/custom-descriptors/binary-descriptors.wast:66	the custom descriptors proposal (on GC types and recursion groups) is not read
+proposals/custom-descriptors/binary.wast:1216	typed references (WebAssembly 3.0 function references and GC) are not read
+proposals/custom-descriptors/exact-func-import.wast:219	the custom descriptors proposal (on GC types and recursion groups) is not read
+proposals/custom-descriptors/exact.wast:111	the custom descriptors proposal (on GC types and recursion groups) is not read
+proposals/custom-descriptors/exact.wast:125	the custom descriptors proposal (on GC types and recursion groups) is not read
+proposals/custom-descriptors/exact.wast:140	the custom descriptors proposal (on GC types and recursion groups) is not read
+proposals/custom-descriptors/exact.wast:159	the custom descriptors proposal (on GC types and recursion groups) is not read
+proposals/custom-descriptors/ref_get_desc.wast:253	the custom descriptors proposal (on GC types and recursion groups) is not read
+proposals/custom-page-sizes/binary.wast:1237	typed references (WebAssembly 3.0 function references and GC) are not read
+proposals/wide-arithmetic/wide-arithmetic.wast:326	the wide arithmetic proposal is not read
+simd_const.wast:1570	vector (SIMD) instructions are not read
+simd_const.wast:1587	vector (SIMD) instructions are not read
+simd_const.wast:1604	vector (SIMD) instructions are not read
+simd_const.wast:1621	vector (SIMD) instructions are not read
+simd_const.wast:1638	vector (SIMD) instructions are not read
+simd_const.wast:1655	vector (SIMD) instructions are not read

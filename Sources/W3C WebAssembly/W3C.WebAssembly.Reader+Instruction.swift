@@ -44,7 +44,9 @@ extension W3C.WebAssembly.Reader {
     }
 
     private mutating func address() throws(W3C.WebAssembly.Error) -> W3C.WebAssembly.Instruction.Address {
+        let start = offset
         let alignment = try unsigned()
+        guard alignment < 0x40 else { throw .number(offset: start) }
         return .init(offset: try unsigned(), alignment: alignment)
     }
 
@@ -83,7 +85,7 @@ extension W3C.WebAssembly.Reader {
         case 0x42: return .i64(try signed(Int64.self))
         case 0x43: return .f32(try fixed(UInt32.self))
         case 0x44: return .f64(try fixed(UInt64.self))
-        case 0xD0: return .refNull(try value())
+        case 0xD0: return .refNull(try reference())
         case 0xD1: return .refIsNull
         case 0xD2: return .refFunc(try index())
         case 0xFC: return try prefixed(at: start)

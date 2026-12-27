@@ -8,5 +8,7 @@ extension W3C.WebAssembly {
         case opcode(UInt32, offset: Int)
         case length(offset: Int)
         case functions(declared: Int, defined: Int)
+        case order(UInt8, offset: Int)
+        case data(declared: Int?, defined: Int)
     }
 }
