@@ -25,16 +25,17 @@ extension W3C.WebAssembly.Module {
     }
 
     public func signature(of position: Ordinal) -> W3C.WebAssembly.Signature? {
-        let index = Int(bitPattern: position)
+        guard let index = Int(exactly: position) else { return nil }
         let imported = imported
         let type: Int
-        if imported.indices.contains(index) {
+        if index < imported.count {
             type = imported[index].type
-        } else if functions.indices.contains(index - imported.count) {
-            type = functions[index - imported.count].type
         } else {
-            return nil
+            let place = index - imported.count
+            guard place < functions.count else { return nil }
+            type = functions[place].type
         }
-        return types.indices.contains(type) ? types[type] : nil
+        guard type >= 0, type < types.count else { return nil }
+        return types[type]
     }
 }

@@ -39,8 +39,8 @@ extension W3C.WebAssembly.Reader {
             }
         }
         let number = try signed(Int64.self)
-        guard number >= 0, number <= Int64(UInt32.max) else { throw .number(offset: start) }
-        return .type(Int(number))
+        guard let type = UInt32(exactly: number) else { throw .number(offset: start) }
+        return .type(try Self.index(type, at: start))
     }
 
     private mutating func address() throws(W3C.WebAssembly.Error) -> W3C.WebAssembly.Instruction.Address {

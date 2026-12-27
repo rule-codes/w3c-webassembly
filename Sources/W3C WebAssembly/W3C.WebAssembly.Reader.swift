@@ -31,7 +31,7 @@ extension W3C.WebAssembly.Reader {
     }
 
     @_lifetime(copy self)
-    mutating func split(_ count: Int) throws(W3C.WebAssembly.Error) -> Self {
+    mutating func split(_ count: UInt32) throws(W3C.WebAssembly.Error) -> Self {
         do throws(Binary.Reader<Swift.Span<Byte>>.Error) {
             return Self(try input.split(Cardinal(UInt(count))))
         } catch {
@@ -39,7 +39,7 @@ extension W3C.WebAssembly.Reader {
         }
     }
 
-    mutating func bytes(_ count: Int) throws(W3C.WebAssembly.Error) -> [Byte] {
+    mutating func bytes(_ count: UInt32) throws(W3C.WebAssembly.Error) -> [Byte] {
         var piece = try split(count)
         return piece.rest()
     }
@@ -66,7 +66,15 @@ extension W3C.WebAssembly.Reader {
         }
     }
 
-    mutating func index() throws(W3C.WebAssembly.Error) -> Int { Int(try unsigned()) }
+    mutating func index() throws(W3C.WebAssembly.Error) -> Int {
+        let start = offset
+        return try Self.index(try unsigned(), at: start)
+    }
+
+    static func index(_ number: UInt32, at start: Int) throws(W3C.WebAssembly.Error) -> Int {
+        guard let index = Int(exactly: number) else { throw .number(offset: start) }
+        return index
+    }
 
     mutating func signed<Number: SignedInteger & FixedWidthInteger>(_: Number.Type) throws(W3C.WebAssembly.Error) -> Number {
         let start = offset
@@ -87,13 +95,13 @@ extension W3C.WebAssembly.Reader {
 
     mutating func name() throws(W3C.WebAssembly.Error) -> String {
         let start = offset
-        let length = try index()
+        let length = try unsigned()
         guard let name = String(validating: try bytes(length).map(\.bitPattern), as: UTF8.self) else { throw .name(offset: start) }
         return name
     }
 
     mutating func vector<Element>(_ element: (inout Self) throws(W3C.WebAssembly.Error) -> Element) throws(W3C.WebAssembly.Error) -> [Element] {
-        let count = try index()
+        let count = try unsigned()
         var elements: [Element] = []
         for _ in 0..<count { elements.append(try element(&self)) }
         return elements

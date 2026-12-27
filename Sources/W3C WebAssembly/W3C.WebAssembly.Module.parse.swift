@@ -6,20 +6,16 @@ internal import Span
 extension W3C.WebAssembly.Module {
     public static func parse(_ bytes: [Byte]) throws(W3C.WebAssembly.Error) -> Self {
         let header: [UInt8] = [0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00]
-        guard bytes.prefix(8).map(\.bitPattern) == header else { throw .header }
+        guard bytes.prefix(8).lazy.map(\.bitPattern).elementsEqual(header) else { throw .header }
         var module = Self()
         var types: [Int] = []
         var bodies = 0
-        var reader: W3C.WebAssembly.Reader
-        do throws(Binary.Reader<Swift.Span<Byte>>.Error) {
-            reader = .init(try Binary.Reader(storage: bytes.span, index: 8))
-        } catch {
-            throw .header
-        }
+        var reader = W3C.WebAssembly.Reader(Binary.Reader(storage: bytes.span))
+        _ = try reader.split(8)
         while !reader.isAtEnd {
             let start = reader.offset
             let id = try reader.byte()
-            let length = try reader.index()
+            let length = try reader.unsigned()
             var section = try reader.split(length)
             switch id {
             case 3: types = try section.vector { reader throws(W3C.WebAssembly.Error) in try reader.index() }
@@ -29,7 +25,7 @@ extension W3C.WebAssembly.Module {
                 guard section.isAtEnd else { throw .length(offset: start) }
                 bodies = found.count
                 guard found.count == types.count else { throw .functions(declared: types.count, defined: found.count) }
-                module.functions = zip(types, found).map { .init(type: Ordinal(UInt($0)), locals: $1.locals, body: $1.body) }
+                module.functions = zip(types, found).map { .init(type: Ordinal(UInt(bitPattern: $0)), locals: $1.locals, body: $1.body) }
 
             default: try module.read(id, from: &section, at: start)
             }
@@ -95,15 +91,15 @@ extension W3C.WebAssembly.Reader {
         let start = offset
         let byte = try byte()
         guard let kind = W3C.WebAssembly.Export.Kind(rawValue: byte) else { throw .byte(byte, offset: start) }
-        return .init(name: name, kind: kind, index: Ordinal(UInt(try index())))
+        return .init(name: name, kind: kind, index: Ordinal(UInt(bitPattern: try index())))
     }
 
     fileprivate mutating func body() throws(W3C.WebAssembly.Error) -> (locals: [W3C.WebAssembly.Value], body: [W3C.WebAssembly.Instruction]) {
         let start = offset
-        let length = try index()
+        let length = try unsigned()
         var inner = try split(length)
         var locals: [W3C.WebAssembly.Value] = []
-        let groups = try inner.index()
+        let groups = try inner.unsigned()
         for _ in 0..<groups {
             let count = try inner.index()
             locals += Array(repeating: try inner.value(), count: count)
@@ -119,8 +115,8 @@ extension W3C.WebAssembly.Reader {
         guard mode < 3 else { throw .byte(UInt8(truncatingIfNeeded: mode), offset: start) }
         let memory = mode == 2 ? try index() : 0
         let offset = mode == 1 ? nil : try expression()
-        let length = try index()
-        return .init(memory: Ordinal(UInt(memory)), offset: offset, bytes: try bytes(length))
+        let length = try unsigned()
+        return .init(memory: Ordinal(UInt(bitPattern: memory)), offset: offset, bytes: try bytes(length))
     }
 
     fileprivate mutating func element() throws(W3C.WebAssembly.Error) -> W3C.WebAssembly.Element {
