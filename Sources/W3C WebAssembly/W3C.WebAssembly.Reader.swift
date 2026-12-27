@@ -46,7 +46,7 @@ extension W3C.WebAssembly.Reader {
 
     mutating func rest() -> [Byte] {
         let rest = Self.copy(input.bytes)
-        input.move(__unchecked: (), to: input.end)
+        input.finish()
         return rest
     }
 
