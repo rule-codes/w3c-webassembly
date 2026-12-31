@@ -1,17 +1,17 @@
 [
   {
     "place": "Sources/W3C WebAssembly/W3C.WebAssembly.Module.parse.swift body precondition",
-    "digest": "9dae5769f9c41aef-c782eb8f14f1ed3f",
+    "digest": "25d299aa9138edaa-514d03c3b21d2fc2",
     "claim": "safe",
     "reason": "count is the result of index(), whose only value is the one that Int(exactly:) gives for a UInt32 in index(_:at:); no UInt32 is negative.",
-    "writer": 10014
+    "writer": 11707
   },
   {
     "place": "Sources/W3C WebAssembly/W3C.WebAssembly.Module.swift signature index",
-    "digest": "d00ad9b886684d17-48741bcd9bf10b66",
+    "digest": "ed1d7db2742ef3fd-cd0a3c55219f1a2a",
     "claim": "safe",
     "reason": "The else branch runs only where index < imported.count is false, so place = index - imported.count is 0 or more, and the guard place < functions.count stands directly before the read.",
-    "writer": 10014
+    "writer": 11707
   },
   {
     "place": "Sources/W3C WebAssembly/W3C.WebAssembly.Reader.swift W3C.WebAssembly.Reader.index unrun",
