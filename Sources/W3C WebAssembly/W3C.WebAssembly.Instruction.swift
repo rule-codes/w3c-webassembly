@@ -11,6 +11,8 @@ extension W3C.WebAssembly {
         case `return`
         case call(Int)
         case callIndirect(type: Int, table: Int)
+        case returnCall(Int)
+        case returnCallIndirect(type: Int, table: Int)
         case drop
         case select
         case selectOf([Value])
@@ -23,12 +25,12 @@ extension W3C.WebAssembly {
         case tableSet(Int)
         case load(Load, Address)
         case store(Store, Address)
-        case memorySize
-        case memoryGrow
-        case memoryInit(data: Int)
+        case memorySize(Int)
+        case memoryGrow(Int)
+        case memoryInit(memory: Int, data: Int)
         case dataDrop(Int)
-        case memoryCopy
-        case memoryFill
+        case memoryCopy(to: Int, from: Int)
+        case memoryFill(Int)
         case tableInit(table: Int, element: Int)
         case elemDrop(Int)
         case tableCopy(to: Int, from: Int)

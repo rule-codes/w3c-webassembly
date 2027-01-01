@@ -109,14 +109,14 @@ extension `W3C.WebAssembly Tests` {
         func `An instruction is read with its operands in the order the format writes them`() throws {
             #expect(try Self.body([0x28, 2, 8]) == [.load(.i32Load, .init(offset: 8, alignment: 2))])
             #expect(try Self.body([0x36, 2, 4]) == [.store(.i32Store, .init(offset: 4, alignment: 2))])
-            #expect(try Self.body([0x3F, 0, 0x40, 0]) == [.memorySize, .memoryGrow])
+            #expect(try Self.body([0x3F, 0, 0x40, 0]) == [.memorySize(0), .memoryGrow(0)])
             #expect(try Self.body([0x43, 0, 0, 0x80, 0x3F]) == [.f32(0x3F80_0000)])
             #expect(try Self.body([0x44, 0, 0, 0, 0, 0, 0, 0xF0, 0x3F]) == [.f64(0x3FF0_0000_0000_0000)])
             #expect(try Self.body([0x1C, 1, 0x7F]) == [.selectOf([.i32])])
             #expect(try Self.body([0x0E, 2, 0, 1, 2]) == [.brTable([0, 1], otherwise: 2)])
             #expect(try Self.body([0x11, 0, 1]) == [.callIndirect(type: 0, table: 1)])
             #expect(try Self.body([0xFC, 7]) == [.saturating(.i64TruncSatF64U)])
-            #expect(try Self.body([0xFC, 10, 0, 0, 0xFC, 11, 0]) == [.memoryCopy, .memoryFill])
+            #expect(try Self.body([0xFC, 10, 0, 0, 0xFC, 11, 0]) == [.memoryCopy(to: 0, from: 0), .memoryFill(0)])
             #expect(try Self.body([0xFC, 12, 3, 1, 0xFC, 13, 3]) == [.tableInit(table: 1, element: 3), .elemDrop(3)])
             #expect(try Self.body([0xFC, 14, 1, 2]) == [.tableCopy(to: 1, from: 2)])
             #expect(try Self.body([0xFC, 15, 1, 0xFC, 16, 2, 0xFC, 17, 3]) == [.tableGrow(1), .tableSize(2), .tableFill(3)])
@@ -129,7 +129,7 @@ extension `W3C.WebAssembly Tests` {
             let module = try W3C.WebAssembly.Module.parse(
                 Self.module(Self.types, Self.function, Self.section(12, [2]), code, data)
             )
-            #expect(module.functions[0].body == [.memoryInit(data: 1), .dataDrop(1)])
+            #expect(module.functions[0].body == [.memoryInit(memory: 0, data: 1), .dataDrop(1)])
         }
 
         @Test
@@ -139,8 +139,7 @@ extension `W3C.WebAssembly Tests` {
         }
 
         @Test
-        func `A reserved byte that is not zero and an unknown prefixed opcode say where`() {
-            #expect(throws: W3C.WebAssembly.Error.byte(1, offset: 27)) { try Self.body([0x3F, 1]) }
+        func `An unknown prefixed opcode says where`() {
             #expect(throws: W3C.WebAssembly.Error.opcode(0xFC12, offset: 26)) { try Self.body([0xFC, 18]) }
         }
 
@@ -211,17 +210,27 @@ extension `W3C.WebAssembly Tests` {
             #expect(try Self.body([0x25, 5, 0x26, 6]) == [.tableGet(5), .tableSet(6)])
             #expect(try Self.body([0xD0, 0x70, 0xD2, 7]) == [.refNull(.funcref), .refFunc(7)])
             #expect(try Self.body([0x10, 0xFF, 0xFF, 0xFF, 0xFF, 0x0F]) == [.call(4_294_967_295)])
-            #expect(Self.error(body: [0x12]) == .opcode(0x12, offset: 26))
+            #expect(Self.error(body: [0x14]) == .opcode(0x14, offset: 26))
             #expect(Self.error(body: [0x06]) == .opcode(0x06, offset: 26))
         }
 
         @Test
-        func `Each reserved byte of the memory instructions is zero`() {
-            #expect(Self.error(body: [0x40, 1]) == .byte(1, offset: 27))
-            #expect(Self.error(body: [0xFC, 8, 1, 2]) == .byte(2, offset: 29))
-            #expect(Self.error(body: [0xFC, 10, 1, 0]) == .byte(1, offset: 28))
-            #expect(Self.error(body: [0xFC, 10, 0, 1]) == .byte(1, offset: 29))
-            #expect(Self.error(body: [0xFC, 11, 1]) == .byte(1, offset: 28))
+        func `A memory instruction names its memory, and a memory argument only where its flags say so`() throws {
+            #expect(try Self.body([0x3F, 1, 0x40, 2]) == [.memorySize(1), .memoryGrow(2)])
+            #expect(try Self.body([0xFC, 10, 1, 2, 0xFC, 11, 3]) == [.memoryCopy(to: 1, from: 2), .memoryFill(3)])
+            let code = Self.section(10, [1, 6, 0, 0xFC, 8, 1, 2, 0x0B])
+            let data = Self.section(11, [2, 1, 0, 1, 0])
+            let module = try W3C.WebAssembly.Module.parse(Self.module(Self.types, Self.function, Self.section(12, [2]), code, data))
+            #expect(module.functions[0].body == [.memoryInit(memory: 2, data: 1)])
+            #expect(try Self.body([0x28, 0x42, 3, 8]) == [.load(.i32Load, .init(memory: Ordinal(UInt(3)), offset: 8, alignment: 2))])
+            #expect(try Self.body([0x36, 0x40, 1, 4]) == [.store(.i32Store, .init(memory: Ordinal(UInt(1)), offset: 4, alignment: 0))])
+            #expect(Self.error(body: [0x28, 0x80, 1, 0]) == .number(offset: 27))
+        }
+
+        @Test
+        func `A tail call names what an ordinary call names`() throws {
+            #expect(try Self.body([0x12, 3]) == [.returnCall(3)])
+            #expect(try Self.body([0x13, 1, 2]) == [.returnCallIndirect(type: 1, table: 2)])
         }
 
         @Test

@@ -106,15 +106,38 @@ struct `W3C.WebAssembly.Module.parse Tests` {
         }
     }
 
-    enum Expectation: String {
+    enum Expectation {
         case accepted
         case refused
     }
 
-    enum Unrun: String {
-        case text = "the module is in text form, and the package reads the binary form alone"
-        case execution = "it needs a running module, and the package does not execute"
-        case validation = "the module is decoded, but that it is invalid is not judged: the package does not validate"
+    enum Unrun {
+        case text
+        case execution
+        case validation
+    }
+
+    enum Unread {
+        case references
+        case memory64
+        case vectors
+        case legacyExceptions
+        case compactImports
+        case exactImports
+        case wideArithmetic
+
+        init?(_ error: W3C.WebAssembly.Error) {
+            switch error {
+            case .byte(0x40, _), .byte(0x4E, _), .byte(0x5F, _), .byte(0x63, _), .byte(0x64, _): self = .references
+            case .byte(0x04, _): self = .memory64
+            case .opcode(0xFD, _): self = .vectors
+            case .opcode(0x06, _): self = .legacyExceptions
+            case .byte(0x7E, _), .byte(0x7F, _): self = .compactImports
+            case .byte(0x20, _): self = .exactImports
+            case .opcode(0xFC13...0xFC16, _): self = .wideArithmetic
+            default: return nil
+            }
+        }
     }
 
     struct Case {
@@ -125,11 +148,7 @@ struct `W3C.WebAssembly.Module.parse Tests` {
 
     struct Suite {
         var cases: [Case] = []
-        var unrun: [String: Int] = [:]
-
-        mutating func count(_ reason: Unrun, in file: String) {
-            unrun["\(file)\t\(reason.rawValue)", default: 0] += 1
-        }
+        var unrun: [Unrun: Int] = [:]
     }
 
     static let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures")
@@ -162,45 +181,52 @@ struct `W3C.WebAssembly.Module.parse Tests` {
                 let asserted = head.hasPrefix("assert_") && items.count > 1
                 let module = binary(asserted ? items[1] : command)
                 if let bytes = module.bytes {
-                    if head == "assert_invalid" { suite.count(.validation, in: file) }
+                    if head == "assert_invalid" { suite.unrun[.validation, default: 0] += 1 }
                     let expectation: Expectation = head == "assert_malformed" ? .refused : .accepted
                     suite.cases.append(.init(name: "\(file):\(line)", bytes: bytes, expectation: expectation))
                 } else {
-                    suite.count(module.isModule ? .text : .execution, in: file)
+                    suite.unrun[module.isModule ? .text : .execution, default: 0] += 1
                 }
             }
         }
         return suite
     }
 
-    static func outcome(of bytes: [UInt8]) -> (expectation: Expectation, detail: String) {
+    static func error(of bytes: [UInt8]) -> W3C.WebAssembly.Error? {
         do throws(W3C.WebAssembly.Error) {
             _ = try W3C.WebAssembly.Module.parse(bytes.map(Byte.init(bitPattern:)))
-            return (.accepted, "accepted")
+            return nil
         } catch {
-            return (.refused, "\(error)")
+            return error
         }
     }
 
-    static func rows(_ name: String) throws -> [[String]] {
-        try String(contentsOf: fixtures.appendingPathComponent(name), encoding: .utf8)
-            .split(separator: "\n")
-            .map { $0.split(separator: "\t").map(String.init) }
+    @Test(.hang)
+    func `Every binary case of the testsuite is read or refused as it says, but for the features the parser does not read`() throws {
+        var unread: [Unread: Int] = [:]
+        var unexplained: [String] = []
+        for item in try Self.suite().cases {
+            let error = Self.error(of: item.bytes)
+            guard (error == nil) != (item.expectation == .accepted) else { continue }
+            if let error, let feature = Unread(error) {
+                unread[feature, default: 0] += 1
+            } else {
+                unexplained.append("\(item.name): \(error.map { "\($0)" } ?? "accepted")")
+            }
+        }
+        #expect(unexplained == [])
+        #expect(
+            unread == [
+                .references: 18, .memory64: 1, .vectors: 6, .legacyExceptions: 1, .compactImports: 6, .exactImports: 1,
+                .wideArithmetic: 1,
+            ]
+        )
     }
 
     @Test(.hang)
-    func `Every binary case of the testsuite is run, and each that differs is listed with its reason`() throws {
+    func `Every command of the testsuite is run, or counted under the reason it is not`() throws {
         let suite = try Self.suite()
-        let listed = try Self.rows("Differences.tsv")
-        let differing = suite.cases.filter { Self.outcome(of: $0.bytes).expectation != $0.expectation }
-        #expect(differing.map(\.name) == listed.map { $0[0] })
-        #expect(listed.allSatisfy { $0.count == 2 })
         #expect(suite.cases.count == 1126)
-    }
-
-    @Test(.hang)
-    func `Every case that is not run is counted under its file and reason`() throws {
-        let unrun = try Self.suite().unrun.map { "\($0.key)\t\($0.value)" }.sorted()
-        #expect(unrun == (try Self.rows("Unrun.tsv").map { $0.joined(separator: "\t") }))
+        #expect(suite.unrun == [.text: 1022, .execution: 670, .validation: 15])
     }
 }

@@ -1,4 +1,5 @@
 internal import Byte
+internal import Ordinal
 
 extension W3C.WebAssembly.Reader {
     enum End {
@@ -45,15 +46,10 @@ extension W3C.WebAssembly.Reader {
 
     private mutating func address() throws(W3C.WebAssembly.Error) -> W3C.WebAssembly.Instruction.Address {
         let start = offset
-        let alignment = try unsigned()
-        guard alignment < 0x40 else { throw .number(offset: start) }
-        return .init(offset: try unsigned(), alignment: alignment)
-    }
-
-    private mutating func zero() throws(W3C.WebAssembly.Error) {
-        let start = offset
-        let byte = try byte()
-        guard byte == 0 else { throw .byte(byte, offset: start) }
+        let flags = try unsigned()
+        guard flags < 0x80 else { throw .number(offset: start) }
+        let memory = flags & 0x40 == 0 ? 0 : try index()
+        return .init(memory: Ordinal(UInt(bitPattern: memory)), offset: try unsigned(), alignment: flags & 0x3F)
     }
 
     private mutating func instruction(_ opcode: UInt8, at start: Int) throws(W3C.WebAssembly.Error) -> W3C.WebAssembly.Instruction {
@@ -61,7 +57,7 @@ extension W3C.WebAssembly.Reader {
         if let store = W3C.WebAssembly.Instruction.Store(rawValue: opcode) { return .store(store, try address()) }
         if let numeric = W3C.WebAssembly.Instruction.Numeric(rawValue: opcode) { return .numeric(numeric) }
         switch opcode {
-        case 0x00...0x11: return try control(opcode, at: start)
+        case 0x00...0x13: return try control(opcode, at: start)
         case 0x1A: return .drop
         case 0x1B: return .select
         case 0x1C: return .selectOf(try vector { reader throws(W3C.WebAssembly.Error) in try reader.value() })
@@ -72,15 +68,8 @@ extension W3C.WebAssembly.Reader {
         case 0x24: return .globalSet(try index())
         case 0x25: return .tableGet(try index())
         case 0x26: return .tableSet(try index())
-
-        case 0x3F:
-            try zero()
-            return .memorySize
-
-        case 0x40:
-            try zero()
-            return .memoryGrow
-
+        case 0x3F: return .memorySize(try index())
+        case 0x40: return .memoryGrow(try index())
         case 0x41: return .i32(try signed(Int32.self))
         case 0x42: return .i64(try signed(Int64.self))
         case 0x43: return .f32(try fixed(UInt32.self))
@@ -119,6 +108,12 @@ extension W3C.WebAssembly.Reader {
             let type = try index()
             return .callIndirect(type: type, table: try index())
 
+        case 0x12: return .returnCall(try index())
+
+        case 0x13:
+            let type = try index()
+            return .returnCallIndirect(type: type, table: try index())
+
         default: throw .opcode(UInt32(opcode), offset: start)
         }
     }
@@ -129,19 +124,15 @@ extension W3C.WebAssembly.Reader {
         switch number {
         case 8:
             let data = try index()
-            try zero()
-            return .memoryInit(data: data)
+            return .memoryInit(memory: try index(), data: data)
 
         case 9: return .dataDrop(try index())
 
         case 10:
-            try zero()
-            try zero()
-            return .memoryCopy
+            let to = try index()
+            return .memoryCopy(to: to, from: try index())
 
-        case 11:
-            try zero()
-            return .memoryFill
+        case 11: return .memoryFill(try index())
 
         case 12:
             let element = try index()
