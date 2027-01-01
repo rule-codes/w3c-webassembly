@@ -12,6 +12,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/span", branch: "main"),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -28,7 +29,8 @@ let package = Package(
         .testTarget(
             name: "W3C WebAssembly Tests",
             dependencies: [
-                .target(name: "W3C WebAssembly")
+                .target(name: "W3C WebAssembly"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ],
             exclude: ["Fixtures"]
         ),

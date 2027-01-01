@@ -1,4 +1,5 @@
 import Foundation
+import Standard_Library_Extensions_Test_Support
 import Testing
 import W3C_WebAssembly
 
@@ -187,7 +188,7 @@ struct `W3C.WebAssembly.Module.parse Tests` {
             .map { $0.split(separator: "\t").map(String.init) }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Every binary case of the testsuite is run, and each that differs is listed with its reason`() throws {
         let suite = try Self.suite()
         let listed = try Self.rows("Differences.tsv")
@@ -197,7 +198,7 @@ struct `W3C.WebAssembly.Module.parse Tests` {
         #expect(suite.cases.count == 1126)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Every case that is not run is counted under its file and reason`() throws {
         let unrun = try Self.suite().unrun.map { "\($0.key)\t\($0.value)" }.sorted()
         #expect(unrun == (try Self.rows("Unrun.tsv").map { $0.joined(separator: "\t") }))
