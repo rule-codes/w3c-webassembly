@@ -6,7 +6,7 @@ internal import Span
 extension W3C.WebAssembly.Module {
     public static func parse(_ bytes: [Byte]) throws(W3C.WebAssembly.Error) -> Self {
         let header: [UInt8] = [0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00]
-        guard bytes.prefix(8).lazy.map(\.bitPattern).elementsEqual(header) else { throw .header }
+        guard bytes.prefix(8).lazy.map({ $0.bitPattern }).elementsEqual(header) else { throw .header }
         var module = Self()
         var types: [Int] = []
         var bodies = 0
@@ -41,7 +41,7 @@ extension W3C.WebAssembly.Module {
             guard section.isAtEnd else { throw .length(offset: start) }
         }
         guard bodies == types.count else { throw .functions(declared: types.count, defined: bodies) }
-        let required = segments == nil && module.functions.contains { $0.body.contains(where: \.namesData) }
+        let required = segments == nil && module.functions.contains { $0.body.contains(where: { $0.namesData }) }
         guard !required, segments ?? module.data.count == module.data.count else {
             throw .data(declared: segments, defined: module.data.count)
         }

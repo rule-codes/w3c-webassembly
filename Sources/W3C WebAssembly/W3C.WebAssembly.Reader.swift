@@ -96,7 +96,7 @@ extension W3C.WebAssembly.Reader {
     mutating func name() throws(W3C.WebAssembly.Error) -> String {
         let start = offset
         let length = try unsigned()
-        guard let name = String(validating: try bytes(length).map(\.bitPattern), as: UTF8.self) else { throw .name(offset: start) }
+        guard let name = String(validating: try bytes(length).map({ $0.bitPattern }), as: UTF8.self) else { throw .name(offset: start) }
         return name
     }
 
